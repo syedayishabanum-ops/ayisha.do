@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Ayisha TO-DO List - A premium, smart task management web application equipped with subtask tracking, calendar schedules, streaks, and points rewards.">
+  <title>Ayisha TO-DO List - Smart Task Dashboard</title>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="logo-container">
+        <span class="logo-icon"><i class="fa-solid fa-square-check"></i></span>
+        <span class="logo-text">ayisha.do</span>
+      </div>
+      
+      <ul class="nav-menu">
+        <li class="nav-item active" id="nav-tasks" onclick="app.switchTab('tasks')">
+          <i class="fa-solid fa-list-check"></i>
+          <span>My Tasks</span>
+        </li>
+        <li class="nav-item" id="nav-calendar" onclick="app.switchTab('calendar')">
+          <i class="fa-regular fa-calendar-days"></i>
+          <span>Calendar</span>
+        </li>
+        <li class="nav-item" id="nav-rewards" onclick="app.switchTab('rewards')">
+          <i class="fa-solid fa-award"></i>
+          <span>Rewards</span>
+        </li>
+        <li class="nav-item" id="nav-trash" onclick="app.switchTab('trash')">
+          <i class="fa-regular fa-trash-can"></i>
+          <span>Trash Bin</span>
+        </li>
+        <li class="nav-item" id="nav-cloud" onclick="app.switchTab('cloud')">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <span>Cloud Sync</span>
+        </li>
+        <li class="nav-item" id="nav-settings" onclick="app.switchTab('settings')">
+          <i class="fa-solid fa-sliders"></i>
+          <span>Settings</span>
+        </li>
+      </ul>
+      
+      <div class="sidebar-footer">
+        <div class="widget-row">
+          <button class="theme-toggle" id="theme-toggle-btn" title="Toggle Dark/Light Mode" aria-label="Toggle theme mode">
+            <i class="fa-solid fa-moon" id="theme-icon"></i>
+          </button>
+          
+          <button class="connection-toggle" id="conn-toggle-btn" title="Toggle Network Status" aria-label="Toggle network status">
+            <i class="fa-solid fa-wifi" id="conn-icon" style="color: var(--low-priority)"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+    
+    <!-- Main Dashboard Frame -->
+    <main class="main-content">
+      
+      <!-- Top Header Row -->
+      <header class="header-section">
+        <div class="user-welcome">
+          <h2 id="welcome-message">Hello, Planner!</h2>
+          <p id="today-date-string">Wednesday, July 8, 2026</p>
+        </div>
+        
+        <!-- Gamification Indicator widgets -->
+        <div class="stats-bar">
+          <div class="stat-card" id="stat-points-card">
+            <span class="stat-icon">🪙</span>
+            <div>
+              <div class="stat-value" id="user-points-val">0</div>
+              <div class="stat-label">Points</div>
+            </div>
+          </div>
+          
+          <div class="stat-card" id="stat-streak-card">
+            <span class="stat-icon">🔥</span>
+            <div>
+              <div class="stat-value" id="user-streak-val">0</div>
+              <div class="stat-label">Streak</div>
+            </div>
+          </div>
+          
+          <div class="stat-card" id="stat-progress-card">
+            <span class="stat-icon">📈</span>
+            <div>
+              <div class="stat-value" id="user-completion-val">0%</div>
+              <div class="stat-label">Done Today</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- View Panels -->
+      
+      <!-- TAB 1: Tasks viewport -->
+      <section class="view-panel active" id="panel-tasks">
+        <div class="todo-layout">
+          
+          <!-- Tasks list container (Left side) -->
+          <div class="tasks-left-pane">
+            <div class="controls-row">
+              <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="search-tasks-input" placeholder="Search tasks...">
+              </div>
+              
+              <select class="filter-select" id="filter-priority-select">
+                <option value="all">All Priorities</option>
+                <option value="high">High Priority</option>
+                <option value="medium">Medium Priority</option>
+                <option value="low">Low Priority</option>
+              </select>
+              
+              <select class="filter-select" id="filter-category-select">
+                <option value="all">All Categories</option>
+              </select>
+
+              <select class="filter-select" id="filter-status-select">
+                <option value="pending">Pending</option>
+                <option value="completed">Completed</option>
+                <option value="all">All Statuses</option>
+              </select>
+              
+              <button class="btn-primary" id="open-add-task-modal-btn">
+                <i class="fa-solid fa-plus"></i> Add Task
+              </button>
+            </div>
+            
+            <div class="tasks-container" id="tasks-feed">
+              <!-- Rendered task cards go here -->
+            </div>
+          </div>
+          
+          <!-- Widgets Panel (Right side) -->
+          <div class="right-sidebar">
+            
+            <!-- Category Distribution list -->
+            <div class="widget">
+              <h3><i class="fa-solid fa-chart-pie" style="color: var(--accent-color)"></i> Categories</h3>
+              <div id="category-distribution-list">
+                <!-- Rendered counts here -->
+              </div>
+            </div>
+            
+            <!-- Upcoming deadlines -->
+            <div class="widget">
+              <h3><i class="fa-regular fa-clock" style="color: var(--high-priority)"></i> Near Deadlines</h3>
+              <div id="upcoming-deadlines-list">
+                <!-- Rendered near limits here -->
+              </div>
+            </div>
+          </div>
+          
+        </div>
+      </section>
+
+      <!-- TAB 2: Calendar View -->
+      <section class="view-panel" id="panel-calendar">
+        <div class="calendar-container">
+          
+          <!-- Month calendar view -->
+          <div class="calendar-month-pane">
+            <div class="calendar-header">
+              <button class="calendar-nav-btn" id="cal-prev-btn"><i class="fa-solid fa-chevron-left"></i></button>
+              <h2 id="calendar-month-year">July 2026</h2>
+              <button class="calendar-nav-btn" id="cal-next-btn"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+            <div class="calendar-grid" id="calendar-days-grid">
+              <!-- Calendar grid days render here -->
+            </div>
+          </div>
+          
+          <!-- Selection tasks detail drawer -->
+          <div class="calendar-details-pane">
+            <div class="calendar-details-header" id="selected-date-title">Tasks on July 8</div>
+            <div class="calendar-details-list" id="calendar-details-task-list">
+              <!-- Rendered mini items -->
+            </div>
+          </div>
+          
+        </div>
+      </section>
+
+      <!-- TAB 3: Rewards Panel -->
+      <section class="view-panel" id="panel-rewards">
+        <div class="widget" style="margin-bottom: 2rem; text-align: center;">
+          <h2 style="font-size: 1.8rem; margin-bottom: 0.5rem;">Rewards & Achievements</h2>
+          <p style="color: var(--text-secondary);">Earn points by completing tasks, ticking off sub-tasks, and maintaining daily streaks to unlock beautiful achievement badges.</p>
+        </div>
+        
+        <div class="rewards-grid" id="rewards-badges-grid">
+          <!-- Dynamically populated achievement badges -->
+        </div>
+      </section>
+
+      <!-- TAB 4: Trash Bin View -->
+      <section class="view-panel" id="panel-trash">
+        <div class="trash-controls">
+          <div>
+            <h3>Trash Bin Recovery</h3>
+            <p style="font-size: 0.85rem; color: var(--text-secondary);">Deleted tasks remain here for recovery. Restoring them awards points!</p>
+          </div>
+          <button class="btn-danger" id="empty-trash-btn"><i class="fa-regular fa-trash-can"></i> Clear Bin</button>
+        </div>
+        
+        <div class="tasks-container" id="trash-feed">
+          <!-- Rendered trash tasks here -->
+        </div>
+      </section>
+
+      <!-- TAB 5: Cloud Sync Simulation View -->
+      <section class="view-panel" id="panel-cloud">
+        <div class="sync-layout sync-panel">
+          
+          <!-- Connection Settings -->
+          <div class="sync-status-card">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <h3>Cloud Synchronizer</h3>
+              <div class="connection-indicator">
+                <span class="status-dot online" id="sync-status-indicator"></span>
+                <span id="sync-status-text">Online</span>
+              </div>
+            </div>
+            
+            <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.4;">
+              Sync your task database securely with our simulated Ayisha Cloud server. This ensures all your categories, streaks, and reward points are safely backed up.
+            </p>
+            
+            <div class="sync-progress-box" id="sync-progress-container">
+              <div class="sync-progress-container">
+                <div class="sync-progress-fill" id="sync-progress-bar-fill"></div>
+              </div>
+              <div class="sync-progress-text">
+                <span id="sync-progress-label">Syncing data streams...</span>
+                <span id="sync-progress-percent">0%</span>
+              </div>
+            </div>
+            
+            <div class="form-actions" style="margin-top: 1rem; justify-content: flex-start; gap: 1rem; flex-wrap: wrap;">
+              <button class="btn-primary" id="trigger-sync-btn"><i class="fa-solid fa-rotate"></i> Synchronize Now</button>
+              <button class="btn-secondary" id="export-json-btn"><i class="fa-solid fa-file-export"></i> Backup Database (JSON)</button>
+              
+              <label for="import-json-file" class="btn-secondary" style="cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem;">
+                <i class="fa-solid fa-file-import"></i> Restore from JSON
+              </label>
+              <input type="file" id="import-json-file" accept=".json" style="display: none;">
+            </div>
+          </div>
+          
+          <!-- Live Backup Sync Activity Console -->
+          <div class="logs-card">
+            <h3 style="margin-bottom: 1rem;"><i class="fa-solid fa-terminal" style="color: var(--accent-color);"></i> Synchronization Logs</h3>
+            <div class="logs-terminal" id="logs-console-window">
+              <!-- Logs loaded here -->
+            </div>
+          </div>
+          
+        </div>
+      </section>
+
+      <!-- TAB 6: Settings View -->
+      <section class="view-panel" id="panel-settings">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+          
+          <!-- General Settings -->
+          <div class="widget">
+            <h3>Category Manager</h3>
+            <div class="form-group" style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+              <input type="text" id="new-category-input" placeholder="New category name..." style="flex-grow: 1;">
+              <button class="btn-primary" id="add-category-btn" style="padding: 0.75rem 1rem;"><i class="fa-solid fa-plus"></i></button>
+            </div>
+            <div id="settings-categories-list" style="display: flex; flex-wrap: wrap; gap: 0.5rem; max-height: 150px; overflow-y: auto; padding: 0.5rem 0;">
+              <!-- Dynamically populated category chips -->
+            </div>
+            
+            <h3 style="margin-top: 2rem;">Application Feedback</h3>
+            <div class="form-group" style="margin-top: 1rem; display: flex; flex-direction: column; gap: 1rem;">
+              <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+                <input type="checkbox" id="settings-sound-chk" checked style="width: 18px; height: 18px;">
+                <span>Auditory Feedback (Synth sound effects)</span>
+              </label>
+              <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+                <input type="checkbox" id="settings-speech-chk" style="width: 18px; height: 18px;">
+                <span>Speech Reminders (Text-To-Speech alert checks)</span>
+              </label>
+            </div>
+          </div>
+          
+          <!-- Testing Skip Panel (Verification helper) -->
+          <div class="widget">
+            <h3>System Time Skip Simulator</h3>
+            <p style="color: var(--text-secondary); font-size: 0.85rem; line-height: 1.4; margin-bottom: 1.5rem;">
+              For testing verification: skip time forward by days to trigger the automatic reset of daily, weekly, or monthly recurring tasks, or to break user active completion streaks.
+            </p>
+            
+            <div class="form-group">
+              <label for="time-skip-days-input">Days to Skip</label>
+              <input type="number" id="time-skip-days-input" min="1" max="60" value="1" style="width: 100px; padding: 0.75rem; border-radius: 10px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-glass);">
+            </div>
+            
+            <button class="btn-danger" id="trigger-time-skip-btn" style="width: 100%;">
+              <i class="fa-solid fa-forward"></i> Trigger Time Skip Simulation
+            </button>
+            
+            <div id="time-skip-results" style="margin-top: 1rem; padding: 0.75rem; background: rgba(0,0,0,0.15); border-radius: 10px; display: none; font-size: 0.85rem; border: 1px solid var(--border-glass);">
+              <!-- Render results of shift -->
+            </div>
+          </div>
+          
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Dialog Modals -->
+  
+  <!-- Add/Edit Task Modal -->
+  <div class="modal-overlay" id="task-modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="task-modal-title">Create New Task</h3>
+        <button class="modal-close" id="task-modal-close-btn">&times;</button>
+      </div>
+      
+      <form id="task-form" onsubmit="return false;">
+        <input type="hidden" id="task-edit-id" value="">
+        
+        <div class="form-group">
+          <label for="task-form-title">Task Title</label>
+          <input type="text" id="task-form-title" placeholder="What needs to be done?" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="task-form-desc">Description</label>
+          <textarea id="task-form-desc" rows="3" placeholder="Enter optional details..."></textarea>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label for="task-form-due-date">Due Date</label>
+            <input type="date" id="task-form-due-date">
+          </div>
+          <div class="form-group">
+            <label for="task-form-due-time">Due Time</label>
+            <input type="time" id="task-form-due-time">
+          </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label for="task-form-priority">Priority</label>
+            <select id="task-form-priority">
+              <option value="low">Low Priority</option>
+              <option value="medium" selected>Medium Priority</option>
+              <option value="high">High Priority</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="task-form-category">Category</label>
+            <select id="task-form-category">
+              <!-- Dynamically filled -->
+            </select>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label for="task-form-recurring">Recurring Interval</label>
+            <select id="task-form-recurring">
+              <option value="none" selected>None (One-time)</option>
+              <option value="daily">Daily Reset</option>
+              <option value="weekly">Weekly Reset</option>
+              <option value="monthly">Monthly Reset</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="task-form-reminder">Audio Reminder Alert</label>
+            <select id="task-form-reminder">
+              <option value="none" selected>No Reminder</option>
+              <option value="0">At time of due</option>
+              <option value="5">5 minutes before</option>
+              <option value="15">15 minutes before</option>
+              <option value="30">30 minutes before</option>
+              <option value="60">1 hour before</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Subtask Checklist Editor -->
+        <div class="form-group">
+          <label style="display: flex; justify-content: space-between; align-items: center;">
+            <span>Sub-tasks Checklist</span>
+            <button type="button" class="btn-secondary" id="form-add-subtask-btn" style="padding: 0.25rem 0.6rem; font-size: 0.75rem;">
+              <i class="fa-solid fa-plus"></i> Add Sub-task
+            </button>
+          </label>
+          <div class="subtasks-form-list" id="form-subtasks-container">
+            <!-- Dynamically injected text rows -->
+          </div>
+        </div>
+        
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" id="task-form-cancel-btn">Cancel</button>
+          <button type="submit" class="btn-primary" id="task-form-save-btn">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Badge Unlock Achievement Popup Modal -->
+  <div class="badge-unlock-modal" id="badge-unlock-popup">
+    <div class="sparkles">✨🌟✨</div>
+    <h2 style="color: #fbbf24; font-size: 1.8rem; font-weight: 800; text-shadow: 0 0 10px rgba(251,191,36,0.3);">ACHIEVEMENT UNLOCKED!</h2>
+    <div class="badge-glow" id="unlock-badge-icon" style="font-size: 3.5rem; width: 90px; height: 90px; line-height: 90px;">🏆</div>
+    <h3 id="unlock-badge-name" style="font-size: 1.4rem;">Elite Planner</h3>
+    <p id="unlock-badge-desc" style="color: #e2e8f0; font-size: 0.95rem;">You reached 500 total task points</p>
+    <div class="badge-points" id="unlock-badge-bonus" style="font-size: 0.9rem; padding: 0.3rem 0.8rem; border-radius: 20px;">+150 XP Points</div>
+    <button class="btn-primary" id="badge-unlock-close-btn" style="margin-top: 1.5rem; background: linear-gradient(135deg, #fbbf24, #d97706); box-shadow: 0 4px 15px rgba(217,119,6,0.4); color: #1e1b4b;">Awesome!</button>
+  </div>
+
+  <!-- In-app Toast Containers -->
+  <div class="toast-container" id="toast-message-container"></div>
+
+  <!-- JavaScript Modules -->
+  <script src="db.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
